@@ -330,6 +330,7 @@ pub fn logout(shared: &Shared) {
 }
 
 const PROFILE: &str = "profile_public";
+const HIDE_VNS: &str = "profile_hide_vns";
 const PROFILE_EVERY: Duration = Duration::from_secs(180);
 const PROFILE_READING_EVERY: Duration = Duration::from_secs(60);
 const PROFILE_TICK: Duration = Duration::from_secs(10);
@@ -445,6 +446,7 @@ pub fn profile_payload(shared: &Shared, fetch: bool) -> Value {
 fn payload(shared: &Shared, fetch: Option<bool>) -> Value {
     let cfg = shared.config.lock().unwrap();
     let games = crate::commands::library::visible_games(&cfg);
+    let hide_vns = cfg.bool(HIDE_VNS);
     drop(cfg);
     let mut vns = Vec::new();
     let mut hidden_keys = Vec::new();
@@ -484,6 +486,10 @@ fn payload(shared: &Shared, fetch: Option<bool>) -> Value {
         .map(|entry| Value::Object(vn_card(shared, &snap.key, entry, fetch.map(|_| false))))
         .unwrap_or(Value::Null);
     let days = reading_days(keys.values().copied());
+    if hide_vns {
+        let every: Vec<String> = games.iter().map(|(key, _)| short_key(key)).collect();
+        return json!({ "public": true, "now": Value::Null, "vns": [], "hidden": every, "days": days });
+    }
     json!({ "public": true, "now": now, "vns": vns, "hidden": hidden_keys, "days": days })
 }
 

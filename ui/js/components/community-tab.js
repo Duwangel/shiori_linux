@@ -298,6 +298,21 @@ export function communityTab() {
           },
           "Turn it off any time: your page and posts are hidden right away, and come back if you turn it on again.",
         ),
+        shared &&
+          toggle(
+            "Show my VNs",
+            !store.settings.profile_hide_vns,
+            async (on) => {
+              try {
+                await call("update_settings", { changes: { profile_hide_vns: !on } });
+                store.settings.profile_hide_vns = !on;
+                toast(on ? "Your VNs are on your profile" : "Your VNs are hidden from your profile");
+              } catch {
+                signedIn(status);
+              }
+            },
+            "Off: your page only shows your reading chart. No VN list, nothing about what you're reading.",
+          ),
       ),
       actions,
       shared && !store.settings.vndb_token && vndbNote(),
