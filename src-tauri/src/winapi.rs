@@ -4,6 +4,7 @@ use windows::core::{BOOL, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM};
 use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::Graphics::Gdi::{
+    GetDC, GetPixel, ReleaseDC, CLR_INVALID,
     GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
 };
 use windows::Win32::System::Threading::{
@@ -18,7 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    SetWindowPos, GW_HWNDPREV, HWND_NOTOPMOST, HWND_TOP, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE,
+    FindWindowExW, SetWindowPos, GW_HWNDPREV, HWND_NOTOPMOST, HWND_TOP, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE,
     SWP_NOOWNERZORDER, SWP_NOSIZE, WS_EX_TOPMOST,
 };
 
@@ -266,6 +267,51 @@ pub fn stack_above(h: isize, under: isize) {
         Ok(above) if above == window => {}
         Ok(above) if !above.0.is_null() && !is_topmost(above) => put_after(window, above),
         _ => put_after(window, HWND_TOP),
+    }
+}
+
+fn is_desktop(h: isize) -> bool {
+    match class_name(h).as_str() {
+        "Progman" => true,
+        "WorkerW" => unsafe { FindWindowExW(Some(hwnd(h)), None, windows::core::w!("SHELLDLL_DefView"), None) }
+            .is_ok_and(|child| !child.0.is_null()),
+        _ => false,
+    }
+}
+
+pub fn under_desktop(h: isize) -> bool {
+    let mut current = hwnd(h);
+    for _ in 0..2000 {
+        match unsafe { GetWindow(current, GW_HWNDPREV) } {
+            Ok(above) if !above.0.is_null() => {
+                if unsafe { IsWindowVisible(above) }.as_bool() && is_desktop(above.0 as isize) {
+                    return true;
+                }
+                current = above;
+            }
+            _ => return false,
+        }
+    }
+    false
+}
+
+pub fn screen_colors(points: &[(i32, i32)]) -> Option<Vec<[u8; 3]>> {
+    unsafe {
+        let dc = GetDC(None);
+        if dc.is_invalid() {
+            return None;
+        }
+        let mut out = Vec::with_capacity(points.len());
+        for &(x, y) in points {
+            let color = GetPixel(dc, x, y);
+            if color.0 == CLR_INVALID {
+                ReleaseDC(None, dc);
+                return None;
+            }
+            out.push([(color.0 & 0xff) as u8, ((color.0 >> 8) & 0xff) as u8, ((color.0 >> 16) & 0xff) as u8]);
+        }
+        ReleaseDC(None, dc);
+        Some(out)
     }
 }
 

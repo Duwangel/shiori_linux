@@ -61,6 +61,10 @@ pub fn exiting() {
     EXITING.store(true, Ordering::SeqCst);
 }
 const SILENT_LIMIT: Duration = Duration::from_secs(90);
+const LOST_COOLDOWN: Duration = Duration::from_secs(300);
+static LOST_AT: Mutex<Option<HashMap<String, Instant>>> = Mutex::new(None);
+static UNSEEN: Mutex<Option<HashMap<String, u32>>> = Mutex::new(None);
+const QUIET_BEFORE_LOOKING: u64 = 40;
 
 const MIN_HEIGHT: u32 = 80;
 const MAX_HEIGHT: u32 = 1500;
@@ -1556,12 +1560,98 @@ fn needs_rebuild(app: &AppHandle) -> Option<(String, String)> {
         if !window.is_visible().unwrap_or(true) {
             let _ = window.show();
         }
+        bring_on_screen(&window);
+        if !tucked() && buried(&window) && lost_again(&label) {
+            return Some((label.clone(), format!("{label} slipped under the desktop")));
+        }
+        if unseen_twice(app, &window, &label) && lost_again(&label) {
+            return Some((label.clone(), format!("{label} is running but not drawn")));
+        }
         let silent = seen.get(&label).map_or(SILENT_LIMIT, Instant::elapsed);
         if silent >= SILENT_LIMIT {
             return Some((label.clone(), format!("{label} stopped answering")));
         }
     }
     None
+}
+
+fn bring_on_screen(window: &tauri::WebviewWindow) {
+    let (Ok(pos), Ok(size)) = (window.outer_position(), window.outer_size()) else { return };
+    let value = json!([pos.x, pos.y]);
+    if saved_position(Some(&value), size.width, size.height).is_some() {
+        return;
+    }
+    let near = winapi::cursor_pos().unwrap_or((0, 0));
+    let (x, y) = default_position(size.width, size.height, near, &mut 0);
+    crate::crash::event(format!("{} was off screen", window.label()));
+    let _ = window.set_position(PhysicalPosition::new(x, y));
+}
+
+fn buried(window: &tauri::WebviewWindow) -> bool {
+    window.hwnd().is_ok_and(|hwnd| winapi::under_desktop(hwnd.0 as isize))
+}
+
+fn sample_points(alpha: &RgbaImage) -> Vec<(u32, u32, [u8; 3])> {
+    let (width, height) = alpha.dimensions();
+    let solid = |x: u32, y: u32| alpha.get_pixel(x, y).0[3] >= 250;
+    let mut points = Vec::new();
+    for row in 1..10 {
+        for column in 1..8 {
+            let (x, y) = (width * column / 8, height * row / 10);
+            if x < 3 || y < 3 || x + 3 >= width || y + 3 >= height {
+                continue;
+            }
+            if [(x, y), (x - 3, y), (x + 3, y), (x, y - 3), (x, y + 3)].iter().all(|&(x, y)| solid(x, y)) {
+                let [r, g, b, _] = alpha.get_pixel(x, y).0;
+                points.push((x, y, [r, g, b]));
+            }
+        }
+    }
+    points
+}
+
+fn drawn(window: &tauri::WebviewWindow, label: &str) -> Option<bool> {
+    let points = with_characters(|characters| characters.get(label).map(|c| sample_points(&c.alpha)))?;
+    let front = winapi::foreground_window();
+    if points.len() < 4 || front == 0 || winapi::is_fullscreen(front) {
+        return None;
+    }
+    let pos = window.outer_position().ok()?;
+    let spots: Vec<(i32, i32)> = points.iter().map(|&(x, y, _)| (pos.x + x as i32, pos.y + y as i32)).collect();
+    let seen = winapi::screen_colors(&spots)?;
+    let close = |a: [u8; 3], b: [u8; 3]| a.iter().zip(b).all(|(a, b)| a.abs_diff(b) <= 40);
+    let matching = points.iter().zip(&seen).filter(|((_, _, want), got)| close(*want, **got)).count();
+    Some(matching * 4 >= points.len())
+}
+
+fn unseen_twice(app: &AppHandle, window: &tauri::WebviewWindow, label: &str) -> bool {
+    let topmost = shared(app).config.lock().unwrap().bool("mascot_topmost");
+    let quiet = now().saturating_sub(LAST_SAID.load(Ordering::SeqCst)) >= QUIET_BEFORE_LOOKING;
+    let verdict = if topmost && quiet && !tucked() { drawn(window, label) } else { None };
+    let mut unseen = UNSEEN.lock().unwrap();
+    let unseen = unseen.get_or_insert_with(HashMap::new);
+    match verdict {
+        Some(false) => {
+            let misses = unseen.entry(label.to_string()).or_insert(0);
+            *misses += 1;
+            *misses >= 2
+        }
+        Some(true) => {
+            unseen.remove(label);
+            false
+        }
+        None => false,
+    }
+}
+
+fn lost_again(label: &str) -> bool {
+    let mut lost = LOST_AT.lock().unwrap();
+    let lost = lost.get_or_insert_with(HashMap::new);
+    if lost.get(label).is_some_and(|at| at.elapsed() < LOST_COOLDOWN) {
+        return false;
+    }
+    lost.insert(label.to_string(), Instant::now());
+    true
 }
 
 pub fn start_watchdog(app: &AppHandle) {
