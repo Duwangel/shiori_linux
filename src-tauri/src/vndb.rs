@@ -11,7 +11,7 @@ const API: &str = "https://api.vndb.org/kana";
 const USER_AGENT: &str = concat!("ShioriRPC/", env!("CARGO_PKG_VERSION"));
 const MIN_INTERVAL: Duration = Duration::from_millis(500);
 const FIELDS: &str =
-    "id,title,alttitle,titles.title,titles.latin,titles.lang,titles.official,aliases,released,rating,length_minutes,image.url,image.dims,image.sexual,image.violence";
+    "id,title,alttitle,titles.title,titles.latin,titles.lang,titles.official,aliases,released,rating,length_minutes,image.url,image.thumbnail,image.dims,image.sexual,image.violence";
 
 pub const LIST_LABELS: [(&str, i64); 4] = [
     ("playing", 1),
@@ -28,6 +28,7 @@ pub struct VnResult {
     pub alt_title: String,
     pub year: String,
     pub image_url: String,
+    pub thumb_url: String,
     pub nsfw: bool,
     pub rating: f64,
     pub length_minutes: i64,
@@ -82,6 +83,7 @@ impl VnResult {
             alt_title: text(&o["alttitle"]),
             year: released.chars().take(4).collect(),
             image_url: text(&o["image"]["url"]),
+            thumb_url: text(&o["image"]["thumbnail"]),
             nsfw: is_nsfw(&o["image"]),
             rating: o["rating"].as_f64().unwrap_or(0.0),
             length_minutes: o["length_minutes"].as_i64().unwrap_or(0),

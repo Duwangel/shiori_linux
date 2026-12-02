@@ -145,7 +145,7 @@ function render() {
 
 function tile(vn, owned) {
   const cover = el("div", { class: "cover" });
-  setCover(cover, { url: vn.image_url, nsfw: vn.nsfw, label: vn.title });
+  setCover(cover, { url: vn.thumb_url || vn.image_url, nsfw: vn.nsfw, label: vn.title });
   const rating = vn.rating > 10 ? vn.rating / 10 : vn.rating;
   const meta = [vn.year, vn.rating > 0 && `★ ${rating.toFixed(1)}`, lengthText(vn.length_minutes)]
     .filter(Boolean)

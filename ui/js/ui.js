@@ -81,7 +81,7 @@ export function setCover(box, { path = "", url = "", nsfw = false, label = "" } 
     return;
   }
 
-  const img = el("img", { class: "loading", alt: "", draggable: "false" });
+  const img = el("img", { class: "loading", alt: "", draggable: "false", loading: "lazy", decoding: "async" });
   img.onload = () => img.classList.remove("loading");
   img.onerror = () => setCover(box, { label });
   img.src = src;
