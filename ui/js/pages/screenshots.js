@@ -33,6 +33,7 @@ let thumbsRunning = 0;
 
 const part = (id) => $(`[data-id="${id}"]`, root);
 const isClip = (path) => /\.mp4$/i.test(path || "");
+const isEditable = (path) => /\.(mp4|png|jpe?g|webp|bmp)$/i.test(path || "");
 
 function build(container) {
   root = container;
@@ -361,7 +362,7 @@ async function selectShot(i) {
     button.disabled = !shot;
   }
   part("copy").hidden = !!shot && isClip(shot.path);
-  part("edit").hidden = !shot || !isClip(shot.path);
+  part("edit").hidden = !shot || !isEditable(shot.path);
 
   if (!shot) {
     emptyViewer();
@@ -406,13 +407,14 @@ async function copy() {
 
 function editClip() {
   const shot = currentShot();
-  if (!shot || !isClip(shot.path)) {
+  if (!shot || !isEditable(shot.path)) {
     return;
   }
   openClipEditor({
     path: shot.path,
     key: shot.key,
     name: names.get(shot.key) || shot.key,
+    image: !isClip(shot.path),
     onDone: (output) => reload(output),
   });
 }

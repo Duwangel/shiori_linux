@@ -148,16 +148,36 @@ pub async fn export_clip(
     key: String,
     path: String,
     edit: crate::clip_edit::Edit,
-) -> Result<String, String> {
+) -> Result<Value, String> {
     let path = PathBuf::from(path);
     if !inside_root(&shared, &path) {
         return Err("that file isn't in the screenshots folder".into());
     }
     let shared = std::sync::Arc::clone(&shared);
     blocking(move || {
-        let output = crate::clip_edit::export(&shared, &path, &edit)?;
+        let (output, bytes) = crate::clip_edit::export(&shared, &path, &edit)?;
         shared.emit("screenshots-changed", json!({ "key": key }));
-        Ok(output.to_string_lossy().into_owned())
+        Ok(json!({ "path": output.to_string_lossy(), "bytes": bytes }))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn edit_image(
+    shared: SharedState<'_>,
+    key: String,
+    path: String,
+    edit: crate::clip_edit::Edit,
+) -> Result<Value, String> {
+    let path = PathBuf::from(path);
+    if !inside_root(&shared, &path) {
+        return Err("that file isn't in the screenshots folder".into());
+    }
+    let shared = std::sync::Arc::clone(&shared);
+    blocking(move || {
+        let (output, bytes) = crate::clip_edit::edit_image(&path, &edit)?;
+        shared.emit("screenshots-changed", json!({ "key": key }));
+        Ok(json!({ "path": output.to_string_lossy(), "bytes": bytes }))
     })
     .await
 }

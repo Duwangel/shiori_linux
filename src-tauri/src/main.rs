@@ -304,6 +304,7 @@ fn main() {
             commands::screenshots::clip_state,
             commands::screenshots::save_replay,
             commands::screenshots::export_clip,
+            commands::screenshots::edit_image,
             commands::screenshots::cancel_clip_export,
             commands::screenshots::screenshot_info,
             commands::screenshots::thumbnail,

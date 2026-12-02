@@ -270,3 +270,80 @@ dialog.clip-editor {
     border-top: 1px solid var(--border);
   }
 }
+
+.ce-crop[hidden],
+.ce-blur[hidden],
+.ce-caption[hidden] {
+  display: none;
+}
+
+.ce-blur {
+  position: absolute;
+  outline: 2px dashed #fff;
+  outline-offset: -1px;
+  cursor: move;
+  touch-action: none;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ce-caption {
+  position: absolute;
+  padding: 0 5%;
+  box-sizing: border-box;
+  text-align: center;
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  -webkit-text-stroke: 0.09em rgba(0, 0, 0, 0.85);
+  paint-order: stroke fill;
+}
+
+.ce-field input[type="text"] {
+  width: 100%;
+}
+
+.ce-field .hint-text {
+  font-size: 12px;
+}
+
+.ce-caption.is-banner {
+  padding: 0.5em 5%;
+  background: #fff;
+  color: #000;
+  -webkit-text-stroke: 0;
+}
+
+.ce-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.ce-timeline[hidden] {
+  display: none;
+}
+
+.ce-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ce-size input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.ce-size-value {
+  width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
