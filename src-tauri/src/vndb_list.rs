@@ -338,11 +338,13 @@ pub fn pull_preview(shared: &Arc<Shared>) -> Result<Value, String> {
     let mut items = Vec::new();
     let mut kept = Vec::new();
     for item in pulled {
-        if item.key.is_none() && ignored.contains(&item.id) {
-            continue;
-        }
         let entry = item.key.as_ref().and_then(|key| by_vn.get(&item.id).filter(|(k, _)| k == key)).map(|(_, e)| e);
-        let changes = diff(&item, entry);
+        let mut changes = diff(&item, entry);
+        if item.key.is_none() && ignored.contains(&item.id) {
+            for change in &mut changes {
+                change["checked"] = json!(false);
+            }
+        }
         if changes.is_empty() {
             continue;
         }
@@ -362,6 +364,12 @@ pub fn pull_preview(shared: &Arc<Shared>) -> Result<Value, String> {
     }
     *PULLED.lock().unwrap() = kept;
     Ok(json!({ "items": items, "list": list.len(), "lengths": lengths.len() }))
+}
+
+fn unignore(cfg: &mut crate::config::Config, id: &str) {
+    let Some(ignored) = cfg.get("vndb_import_ignored").and_then(Value::as_array).cloned() else { return };
+    let kept: Vec<Value> = ignored.into_iter().filter(|value| value.as_str() != Some(id)).collect();
+    let _ = cfg.update(Map::from_iter([("vndb_import_ignored".into(), json!(kept))]));
 }
 
 pub fn pull_apply(shared: &Arc<Shared>, picks: &Value) -> Result<usize, String> {
@@ -399,6 +407,7 @@ pub fn pull_apply(shared: &Arc<Shared>, picks: &Value) -> Result<usize, String> 
                         entry.insert("before_seconds".into(), json!(item.seconds));
                     }
                     cfg.set_game(&key, entry);
+                    unignore(&mut cfg, &item.id);
                     if !item.image_url.is_empty() {
                         covers.push((item.id.clone(), item.image_url.clone()));
                     }
