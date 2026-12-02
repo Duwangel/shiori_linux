@@ -3804,7 +3804,7 @@ dependencies = [
 
 [[package]]
 name = "shiori"
-version = "3.0.0"
+version = "3.1.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
