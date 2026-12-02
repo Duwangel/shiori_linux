@@ -1240,6 +1240,8 @@
     "New": "新規",
     "Finished on": "読了日",
     "Add to Library": "ライブラリに追加",
+    "Private on VNDB → hidden from your public profile": "VNDBで非公開 → 公開プロフィールに表示しない",
+    "hidden from your public profile (private on VNDB)": "公開プロフィールに表示しない（VNDBで非公開）",
     "{shiori} in Shiori, {vndb} on VNDB → +{before} before Shiori": "Shioriで{shiori}、VNDBで{vndb} → Shiori以前 +{before}",
     "incl. {time} before Shiori": "うちShiori以前 {time}",
     "Remove time before Shiori?": "Shiori以前の時間を削除しますか？",

@@ -1240,6 +1240,8 @@
     "New": "Новые",
     "Finished on": "Пройдено",
     "Add to Library": "Добавить в библиотеку",
+    "Private on VNDB → hidden from your public profile": "Скрыто на VNDB → не показывается в публичном профиле",
+    "hidden from your public profile (private on VNDB)": "не показывается в публичном профиле (скрыто на VNDB)",
     "{shiori} in Shiori, {vndb} on VNDB → +{before} before Shiori": "{shiori} в Shiori, {vndb} на VNDB → +{before} до Shiori",
     "incl. {time} before Shiori": "в т. ч. {time} до Shiori",
     "Remove time before Shiori?": "Убрать время до Shiori?",

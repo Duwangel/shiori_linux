@@ -1240,6 +1240,8 @@
     "New": "Mới",
     "Finished on": "Hoàn thành ngày",
     "Add to Library": "Thêm vào thư viện",
+    "Private on VNDB → hidden from your public profile": "Riêng tư trên VNDB → ẩn khỏi hồ sơ công khai",
+    "hidden from your public profile (private on VNDB)": "ẩn khỏi hồ sơ công khai (riêng tư trên VNDB)",
     "{shiori} in Shiori, {vndb} on VNDB → +{before} before Shiori": "{shiori} trong Shiori, {vndb} trên VNDB → +{before} trước Shiori",
     "incl. {time} before Shiori": "gồm {time} trước Shiori",
     "Remove time before Shiori?": "Xóa thời gian trước Shiori?",

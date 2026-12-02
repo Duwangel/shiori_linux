@@ -199,6 +199,7 @@ struct Pulled {
     vote: i64,
     finished_at: i64,
     seconds: i64,
+    private: bool,
 }
 
 static PULLED: Mutex<Vec<Pulled>> = Mutex::new(Vec::new());
@@ -215,6 +216,19 @@ fn list_status(item: &Value) -> String {
         .find(|(_, label)| ids.contains(label))
         .map(|(name, _)| name.to_string())
         .unwrap_or_default()
+}
+
+fn is_private(item: &Value, public: &HashSet<i64>) -> bool {
+    !item["labels"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|label| label["id"].as_i64())
+        .any(|id| public.contains(&id))
+}
+
+fn site_unset(entry: &Map<String, Value>) -> bool {
+    entry.get("site").and_then(Value::as_str).unwrap_or("").is_empty()
 }
 
 fn num(entry: &Map<String, Value>, field: &str) -> i64 {
@@ -247,11 +261,14 @@ fn diff(pulled: &Pulled, entry: Option<&Map<String, Value>>) -> Vec<Value> {
         }
         return vec![json!({
             "field": "add",
-            "vndb": { "status": pulled.status, "vote": pulled.vote, "finished_at": pulled.finished_at, "seconds": pulled.seconds },
+            "vndb": { "status": pulled.status, "vote": pulled.vote, "finished_at": pulled.finished_at, "seconds": pulled.seconds, "private": pulled.private },
             "checked": true,
         })];
     };
     let mut out = Vec::new();
+    if pulled.private && site_unset(entry) {
+        out.push(change("hide", json!("shown"), json!("hidden"), true));
+    }
     let status = entry.get("status").and_then(Value::as_str).unwrap_or("");
     if !pulled.status.is_empty() && pulled.status != status {
         out.push(change("status", json!(status), json!(pulled.status), status.is_empty()));
@@ -279,6 +296,13 @@ pub fn pull_preview(shared: &Arc<Shared>) -> Result<Value, String> {
         return Err("add your VNDB token in Settings first".into());
     }
     let list = shared.vndb.whole_list(&token)?;
+    let public: HashSet<i64> = shared
+        .vndb
+        .labels(&token)?
+        .iter()
+        .filter(|label| !label["private"].as_bool().unwrap_or(true))
+        .filter_map(|label| label["id"].as_i64())
+        .collect();
     let uid = shared.vndb.token_user(&token)?["id"].as_str().unwrap_or("").to_string();
     let lengths = shared.vndb.length_votes(&uid).unwrap_or_default();
 
@@ -314,6 +338,7 @@ pub fn pull_preview(shared: &Arc<Shared>) -> Result<Value, String> {
             vote: item["vote"].as_i64().unwrap_or(0),
             finished_at: finished_at(item["finished"].as_str().unwrap_or("")),
             seconds: lengths.get(&vn.id).copied().unwrap_or(0) * 60,
+            private: is_private(item, &public),
         });
     }
     for (id, minutes) in &lengths {
@@ -331,6 +356,7 @@ pub fn pull_preview(shared: &Arc<Shared>) -> Result<Value, String> {
                 vote: 0,
                 finished_at: 0,
                 seconds: minutes * 60,
+                private: false,
             });
         }
     }
@@ -402,6 +428,9 @@ pub fn pull_apply(shared: &Arc<Shared>, picks: &Value) -> Result<usize, String> 
                     if item.finished_at > 0 {
                         entry.insert("finished_at".into(), json!(item.finished_at));
                     }
+                    if item.private {
+                        entry.insert("site".into(), json!("hidden"));
+                    }
                     if item.seconds > 0 {
                         entry.insert("playtime_seconds".into(), json!(item.seconds));
                         entry.insert("before_seconds".into(), json!(item.seconds));
@@ -424,6 +453,9 @@ pub fn pull_apply(shared: &Arc<Shared>, picks: &Value) -> Result<usize, String> 
                     }
                     if fields.contains("vote") && item.vote > 0 {
                         changes.insert("vndb_vote".into(), json!(item.vote));
+                    }
+                    if fields.contains("hide") && item.private {
+                        changes.insert("site".into(), json!("hidden"));
                     }
                     if fields.contains("finished") && item.finished_at > 0 && num(&entry, "finished_at") == 0 {
                         changes.insert("finished_at".into(), json!(item.finished_at));
@@ -534,5 +566,40 @@ mod tests {
         let game = cfg.game("sabbatofthewitch");
         assert_eq!(game["status"], json!("finished"));
         assert_eq!(game["finished_at"], json!(1_700_000_000));
+    }
+
+    fn pulled(private: bool) -> Pulled {
+        Pulled {
+            key: Some("game".into()),
+            id: "v1".into(),
+            title: "VN".into(),
+            image_url: String::new(),
+            nsfw: false,
+            status: String::new(),
+            vote: 0,
+            finished_at: 0,
+            seconds: 0,
+            private,
+        }
+    }
+
+    #[test]
+    fn a_vn_is_private_when_none_of_its_labels_are_public() {
+        let public = HashSet::from([2, 5]);
+        assert!(is_private(&json!({ "labels": [{ "id": 1 }, { "id": 7 }] }), &public));
+        assert!(is_private(&json!({ "labels": [] }), &public));
+        assert!(!is_private(&json!({ "labels": [{ "id": 1 }, { "id": 2 }] }), &public));
+    }
+
+    #[test]
+    fn hides_private_vns_unless_the_user_chose() {
+        let fields = |changes: Vec<Value>| changes.iter().map(|c| c["field"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>();
+        let unset = Map::new();
+        assert_eq!(fields(diff(&pulled(true), Some(&unset))), vec!["hide"]);
+        assert!(fields(diff(&pulled(false), Some(&unset))).is_empty());
+        let shown = Map::from_iter([("site".to_string(), json!("shown"))]);
+        assert!(fields(diff(&pulled(true), Some(&shown))).is_empty());
+        let added = diff(&Pulled { key: None, status: "playing".into(), ..pulled(true) }, None);
+        assert_eq!(added[0]["vndb"]["private"], json!(true));
     }
 }

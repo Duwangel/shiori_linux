@@ -1240,6 +1240,8 @@
     "New": "Nuevas",
     "Finished on": "Terminada el",
     "Add to Library": "Añadir a la biblioteca",
+    "Private on VNDB → hidden from your public profile": "Privado en VNDB → oculto en tu perfil público",
+    "hidden from your public profile (private on VNDB)": "oculto en tu perfil público (privado en VNDB)",
     "{shiori} in Shiori, {vndb} on VNDB → +{before} before Shiori": "{shiori} en Shiori, {vndb} en VNDB → +{before} antes de Shiori",
     "incl. {time} before Shiori": "incl. {time} antes de Shiori",
     "Remove time before Shiori?": "¿Quitar el tiempo de antes de Shiori?",

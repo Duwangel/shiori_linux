@@ -11,6 +11,7 @@ const FILTERS = [
   ["vote", "Ratings"],
   ["time", "Time read"],
   ["add", "New"],
+  ["hide", "Privacy"],
 ];
 
 const score = (vote) => (vote ? `★ ${Number.isInteger(vote / 10) ? vote / 10 : (vote / 10).toFixed(1)}` : "—");
@@ -24,6 +25,8 @@ function describe(change) {
       return ["Rating", `${score(change.shiori)} → ${score(change.vndb)}`];
     case "finished":
       return ["Finished on", day(change.vndb)];
+    case "hide":
+      return ["Public profile", t("Private on VNDB → hidden from your public profile")];
     case "time":
       return [
         "Time read",
@@ -37,6 +40,7 @@ function describe(change) {
       const parts = [t(STATUS[change.vndb.status] ?? "")];
       if (change.vndb.vote) parts.push(score(change.vndb.vote));
       if (change.vndb.seconds) parts.push(shortDuration(change.vndb.seconds));
+      if (change.vndb.private) parts.push(t("hidden from your public profile (private on VNDB)"));
       return ["Add to Library", parts.join(" · ")];
     }
     default:

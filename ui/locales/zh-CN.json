@@ -1240,6 +1240,8 @@
     "New": "新增",
     "Finished on": "完成于",
     "Add to Library": "添加到库",
+    "Private on VNDB → hidden from your public profile": "在 VNDB 上为私密 → 不在公开主页显示",
+    "hidden from your public profile (private on VNDB)": "不在公开主页显示（在 VNDB 上为私密）",
     "{shiori} in Shiori, {vndb} on VNDB → +{before} before Shiori": "Shiori 中 {shiori}，VNDB 上 {vndb} → Shiori 之前 +{before}",
     "incl. {time} before Shiori": "含 Shiori 之前 {time}",
     "Remove time before Shiori?": "移除 Shiori 之前的时间？",
