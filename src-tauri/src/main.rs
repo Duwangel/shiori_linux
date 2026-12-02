@@ -63,6 +63,41 @@ fn play_arg(args: impl IntoIterator<Item = String>) -> Option<String> {
     None
 }
 
+fn import_arg(args: impl IntoIterator<Item = String>) -> Option<PathBuf> {
+    let mut args = args.into_iter();
+    while let Some(arg) = args.next() {
+        if arg == "--import-mascot" {
+            return args.next().map(PathBuf::from);
+        }
+    }
+    None
+}
+
+fn import_mascot(app: &tauri::AppHandle, path: PathBuf, wait: bool) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let shared = Arc::clone(&app.state::<Arc<Shared>>());
+        let result = if mascot_pack::is_pack(&path) {
+            mascot_pack::import(&shared, &path)
+        } else {
+            Err("That file isn't a Shiori mascot.".to_string())
+        };
+        if let Ok(id) = &result {
+            mascot::set_shown(&shared, id, true);
+            mascot::refresh(&app);
+        }
+        ui_windows::open_page(&app, "mascots");
+        if wait {
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+        }
+        let notice = match result {
+            Ok(id) => serde_json::json!({ "title": format!("{} is on your desktop", mascot::name_of(&shared, &id)), "ok": true }),
+            Err(error) => serde_json::json!({ "title": error, "ok": false }),
+        };
+        shared.emit("toast", notice);
+    });
+}
+
 fn play_from_shortcut(app: &tauri::AppHandle, key: &str) {
     let shared = Arc::clone(&app.state::<Arc<Shared>>());
     if !commands::library::play_from_shortcut(&shared, key) {
@@ -96,8 +131,10 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let client_id = cfg.str("discord_client_id");
     let interval = cfg.num("update_min_interval");
     let play = play_arg(std::env::args());
+    let import = import_arg(std::env::args());
     let start_minimized = cfg.bool("start_minimized")
         || play.is_some()
+        || import.is_some()
         || std::env::args().any(|a| a == "--minimized");
 
     let (commands, command_queue) = std::sync::mpsc::channel();
@@ -153,6 +190,9 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     if let Some(key) = play {
         play_from_shortcut(app.handle(), &key);
     }
+    if let Some(path) = import {
+        import_mascot(app.handle(), path, true);
+    }
     Ok(())
 }
 
@@ -178,6 +218,10 @@ fn main() {
 
     if data_dir_override().is_none() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if let Some(path) = import_arg(args.iter().cloned()) {
+                import_mascot(app, path, false);
+                return;
+            }
             match play_arg(args) {
                 Some(key) => play_from_shortcut(app, &key),
                 None => ui_windows::show_main(app),
