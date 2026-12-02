@@ -11,7 +11,11 @@ fn short_hash(data: &[u8], len: usize) -> String {
 }
 
 fn open(path: &Path) -> Result<DynamicImage, String> {
-    image::open(path).map_err(|e| format!("can't open the image: {e}"))
+    image::ImageReader::open(path)
+        .and_then(|reader| reader.with_guessed_format())
+        .map_err(|e| format!("can't open the image: {e}"))?
+        .decode()
+        .map_err(|e| format!("can't open the image: {e}"))
 }
 
 pub fn cover_fit(img: &DynamicImage, w: u32, h: u32, filter: FilterType) -> RgbImage {
@@ -56,4 +60,20 @@ pub fn data_url(thumbs_dir: &Path, path: &Path, w: u32, h: u32) -> Result<String
     let jpeg = fs::read(thumbnail(thumbs_dir, path, w, h)?).map_err(|e| e.to_string())?;
     let encoded = base64::engine::general_purpose::STANDARD.encode(jpeg);
     Ok(format!("data:image/jpeg;base64,{encoded}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_an_image_whose_extension_lies() {
+        let dir = std::env::temp_dir().join(format!("shiori-images-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cover.jpg");
+        RgbImage::from_pixel(40, 60, image::Rgb([200, 40, 90])).save_with_format(&path, image::ImageFormat::Png).unwrap();
+        let thumb = thumbnail(&dir.join("thumbs"), &path, 20, 30).unwrap();
+        assert!(thumb.is_file());
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
