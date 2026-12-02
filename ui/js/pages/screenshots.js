@@ -402,7 +402,7 @@ async function copy() {
     return;
   }
   await call("copy_image_file", { path: shot.path });
-  flashLabel(part("copy"), "Copied ✓", "Copy");
+  flashLabel(part("copy"), "Copied", "Copy");
 }
 
 function editClip() {

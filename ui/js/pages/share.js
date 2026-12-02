@@ -144,7 +144,7 @@ async function draw() {
 
 async function copy() {
   await call("copy_png", { dataUrl: part("canvas").toDataURL("image/png") });
-  flashLabel(part("copy"), "Copied ✓", "Copy image");
+  flashLabel(part("copy"), "Copied", "Copy image");
 }
 
 async function save() {
