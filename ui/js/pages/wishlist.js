@@ -1,32 +1,13 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { lengthText } from "../format.js";
 import { register, show } from "../router.js";
 import { store } from "../store.js";
 import { call, setCover } from "../ui.js";
 import { t } from "../i18n.js";
 
+const TEMPLATE = await template("wishlist");
+
 const STALE_AFTER_MS = 10 * 60 * 1000;
-
-const TEMPLATE = `
-  <button class="back" data-id="back">← Library</button>
-
-  <div class="card wish">
-    <div class="cover" data-id="cover"></div>
-    <div class="info">
-      <div class="eyebrow" data-id="eyebrow">Random pick from your VNDB wishlist</div>
-      <h1 data-id="title"></h1>
-      <div class="muted" data-id="alt"></div>
-      <div class="chips" data-id="chips"></div>
-      <div class="subtle small-text" data-id="status"></div>
-
-      <div class="row actions">
-        <button class="btn" data-id="next">Another one</button>
-        <button class="btn secondary" data-id="vndb">VNDB page</button>
-        <span class="subtle small-text">Space: another one</span>
-      </div>
-    </div>
-  </div>
-`;
 
 let root;
 let order = [];

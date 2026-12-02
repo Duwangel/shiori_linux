@@ -1,4 +1,4 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { dayMonth, plural } from "../format.js";
 import { fileUrl, invoke } from "../tauri.js";
 import { register, show } from "../router.js";
@@ -7,58 +7,12 @@ import { call, flashLabel } from "../ui.js";
 import { t } from "../i18n.js";
 import { openClipEditor } from "../components/clip-editor.js";
 
+const TEMPLATE = await template("screenshots");
+
 const BATCH = 60;
 const ALL = "";
 const VIEWS = ["right", "folder"];
 const THUMB_WORKERS = 4;
-
-const TEMPLATE = `
-  <button class="back" data-id="back" hidden>← Back</button>
-
-  <div class="page-head">
-    <div class="row">
-      <h2>Screenshots</h2>
-      <span class="muted" data-id="count"></span>
-    </div>
-    <div class="row">
-      <div class="view-menu" data-id="view-menu">
-        <button class="btn secondary" data-id="view-button" aria-haspopup="menu">
-          <span data-id="view-label"></span> ▾
-        </button>
-        <div class="menu" data-id="view-list" role="menu" hidden>
-          <button data-order="game" role="menuitemradio">By game</button>
-          <button data-order="date" role="menuitemradio">By date</button>
-          <hr />
-          <button data-v="right" role="menuitemradio">Thumbnails</button>
-          <button data-v="folder" role="menuitemradio">Folder</button>
-        </div>
-      </div>
-      <select data-id="game"></select>
-      <button class="btn secondary" data-id="folder">Open folder</button>
-    </div>
-  </div>
-
-  <div class="gallery" data-id="gallery">
-    <div class="card viewer">
-      <div class="viewer-image" data-id="image"></div>
-      <div class="viewer-info">
-        <div>
-          <b data-id="caption"></b>
-          <div class="muted small-text" data-id="meta"></div>
-        </div>
-        <div class="row" data-id="actions">
-          <button class="btn" data-id="copy">Copy</button>
-          <button class="btn" data-id="edit" hidden>Edit clip</button>
-          <button class="btn secondary" data-id="open">Open</button>
-          <button class="btn secondary" data-id="reveal">Show in folder</button>
-          <button class="btn danger" data-id="delete">Delete</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="side-strip" data-id="strip"></div>
-  </div>
-`;
 
 let root;
 let games = [];

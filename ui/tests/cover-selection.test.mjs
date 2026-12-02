@@ -40,7 +40,7 @@ async function setup(coverSource, choice = "keep", options = {}) {
     platforms: ["win"], media: [{ medium: "dvd" }], images: [],
   }));
   const modules = {
-    "../dom.js": { $() {}, el: element, html() {} },
+    "../dom.js": { $() {}, el: element, html() {}, template: async () => "" },
     "../router.js": { currentPage() {}, register() {}, show() {} },
     "../store.js": { store: { settings: options.settings || {} } },
     "../ui.js": {
@@ -67,8 +67,7 @@ async function setup(coverSource, choice = "keep", options = {}) {
     },
     "../i18n.js": { language: "en", plural: () => "", t: (text, vars) =>
       text.replace(/\{(\w+)\}/g, (match, name) => vars?.[name] ?? match) },
-    "../release-filters.js": { defaultReleaseMedium, matchesRelease },
-  };
+    "../release-filters.js": { defaultReleaseMedium, matchesRelease },  };
   const context = vm.createContext({ Intl, console, document: { createTextNode: (text) => text } });
   const module = new vm.SourceTextModule(source, { context });
   await module.link((specifier) => {

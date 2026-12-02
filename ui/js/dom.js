@@ -49,3 +49,11 @@ export function html(markup) {
   template.innerHTML = markup.trim();
   return translateTree(template.content);
 }
+
+export async function template(name) {
+  const response = await fetch(new URL(`../templates/${name}.html`, import.meta.url));
+  if (!response.ok) {
+    throw new Error(`missing template ${name}`);
+  }
+  return response.text();
+}

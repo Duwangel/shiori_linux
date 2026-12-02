@@ -1,4 +1,4 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import {
   addDays,
   capitalize,
@@ -17,64 +17,7 @@ import { drawHeatmap } from "../components/heatmap.js";
 import { chooseFolder, collectionById, collectionList, newCollection, askName, pickGames } from "../components/collections.js";
 import { t } from "../i18n.js";
 
-const TEMPLATE = `
-  <div class="page-head lib-head">
-    <h2>Library</h2>
-    <div class="row">
-      <div class="view-menu" data-id="view-menu">
-        <button class="btn secondary" data-id="view-button" aria-haspopup="menu">
-          <span data-id="view-label"></span> ▾
-        </button>
-        <div class="menu" data-id="view-list" role="menu" hidden>
-          <button data-v="list" role="menuitemradio">List</button>
-          <button data-v="grid" role="menuitemradio">Grid</button>
-          <button data-v="compact" role="menuitemradio">Compact</button>
-          <button data-v="shelves" role="menuitemradio">Shelves</button>
-          <button data-v="years" role="menuitemradio">Shelves by year</button>
-        </div>
-      </div>
-      <input type="search" data-id="filter" placeholder="Filter…" />
-    </div>
-  </div>
-
-  <div class="page-head lib-tools">
-    <div class="seg sort-bar">
-      <div class="sort-options" data-id="sort">
-        <button data-v="most">Most read</button>
-        <button data-v="recent">Recent</button>
-        <button data-v="az">A–Z</button>
-        <button data-v="release">Release date</button>
-      </div>
-      <span class="sort-sep"></span>
-      <button class="sort-dir" data-id="reverse" title="Reverse order"></button>
-    </div>
-    <div class="row">
-      <button class="btn secondary" data-id="wishlist">My VNDB lists</button>
-      <select data-id="status">
-        <option value="">All statuses</option>
-        <option value="playing">Reading</option>
-        <option value="finished">Finished</option>
-        <option value="stalled">Stalled</option>
-        <option value="dropped">Dropped</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="coll-bar" data-id="collections"></div>
-  <div class="coll-info" data-id="coll-info" hidden></div>
-
-  <div class="muted" data-id="summary"></div>
-
-  <div class="card" data-id="activity" hidden>
-    <div class="card-title">
-      <b>Reading days</b>
-      <span class="muted small-text" data-id="streaks"></span>
-    </div>
-    <div data-id="heatmap"></div>
-  </div>
-
-  <div class="lib-list" data-id="list"></div>
-`;
+const TEMPLATE = await template("library");
 
 const SORTERS = {
   most: (a, b) => b.playtime - a.playtime,

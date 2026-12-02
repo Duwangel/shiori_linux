@@ -1,0 +1,167 @@
+<button class="back" data-id="back">← Library</button>
+
+<div class="banner info dupe" data-id="dupe" hidden>
+  <i></i><span data-id="dupe-text"></span>
+  <button class="btn small" data-id="dupe-release">Choose release…</button>
+  <button class="btn secondary small" data-id="dupe-merge">Merge them</button>
+</div>
+
+<div class="game-grid">
+  <div class="card game-head">
+    <div class="cover mid" data-id="cover"></div>
+    <div class="details">
+      <h2 data-id="name"></h2>
+      <button class="path" data-id="path" title="Show in folder"></button>
+      <div class="row" data-id="vndb"></div>
+      <button class="link" data-id="change-cover">Change VN / cover…</button>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="stats">
+      <div class="stat">
+        <span>Total read</span><b data-id="total"></b>
+        <small class="stat-before" data-id="before" hidden></small>
+        <button class="stat-edit" data-id="edit-total" title="Edit total read">✎</button>
+      </div>
+      <div class="stat"><span>This week</span><b data-id="week"></b></div>
+      <div class="stat"><span>Sessions</span><b data-id="sessions"></b></div>
+      <div class="stat"><span>Last played</span><b data-id="last"></b></div>
+    </div>
+
+    <div class="card" data-id="progress" hidden>
+      <div class="card-title">
+        <b>Progress</b>
+        <span class="muted" data-id="progress-text"></span>
+      </div>
+      <div class="bar"><i data-id="progress-bar"></i></div>
+      <div class="hint-text">
+        Compared with the average length on VNDB. Your reading speed and routes change it.
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="field">
+        <b>Status</b>
+        <div class="seg" data-id="status">
+          <button data-v="playing">Reading</button>
+          <button data-v="finished">Finished</button>
+          <button data-v="stalled">Stalled</button>
+          <button data-v="dropped">Dropped</button>
+        </div>
+      </div>
+      <div class="field">
+        <b>Rating</b>
+        <div class="row">
+          <span class="muted small-text" data-id="vote-state"></span>
+          <select data-id="vote"></select>
+        </div>
+      </div>
+      <div class="hint-text" data-id="vndb-note"></div>
+      <div class="field">
+        <b>Dates</b>
+        <div class="row game-dates">
+          <label>Started <input type="date" data-id="started" /></label>
+          <label data-id="finished-wrap">Finished <input type="date" data-id="finished" /></label>
+        </div>
+      </div>
+      <div class="hint-text" data-id="dates-note"></div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <b>Launch with</b>
+        <div class="seg" data-id="launcher">
+          <button data-v="">Normal</button>
+          <button data-v="le">Locale Emulator</button>
+          <button data-v="ntlea">NTLEA</button>
+        </div>
+      </div>
+      <div class="hint-text" data-id="launcher-note"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><b>Privacy</b></div>
+      <div class="field">
+        <span>Discord</span>
+        <div class="seg" data-id="privacy">
+          <button data-v="full">Full</button>
+          <button data-v="partial">Partial</button>
+          <button data-v="private">Private</button>
+          <button data-v="off">Off</button>
+        </div>
+      </div>
+      <div class="hint-text" data-id="privacy-help"></div>
+      <div class="field">
+        <span>Website</span>
+        <div class="seg" data-id="site">
+          <button data-v="shown">Shown</button>
+          <button data-v="hidden">Hidden</button>
+        </div>
+      </div>
+      <div class="hint-text" data-id="site-help"></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="card-title">
+        <b>Time read</b>
+        <div class="seg" data-id="range">
+          <button data-v="days">30 days</button>
+          <button data-v="weeks">12 weeks</button>
+        </div>
+      </div>
+      <div data-id="chart"></div>
+      <div class="hint-text" data-id="history-note"></div>
+    </div>
+
+    <div class="card snug">
+      <div class="card-title"><b>Collections</b></div>
+      <div class="chips" data-id="collections"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <div class="row"><b>Screenshots</b><span class="muted" data-id="shot-count"></span></div>
+    <button class="btn secondary small" data-id="all-shots">View all</button>
+  </div>
+  <div class="shot-strip" data-id="shots"></div>
+  <div class="hint-text" data-id="shots-hint"></div>
+  <div class="shots-where" data-id="shots-where"></div>
+</div>
+
+<div class="card" data-id="guide-card">
+  <div class="card-title">
+    <div class="row"><b>Walkthrough</b> <span class="labs-tag">beta</span><span class="muted" data-id="guide-count"></span></div>
+    <div class="row">
+      <label class="guide-spoilers"><input type="checkbox" data-id="guide-english" /> English</label>
+      <label class="guide-spoilers"><input type="checkbox" data-id="guide-spoilers" /> Show spoilers</label>
+      <button class="btn secondary small" data-id="guide-overlay">Show over the game</button>
+    </div>
+  </div>
+  <div data-id="guide"></div>
+</div>
+
+<div class="game-footer">
+  <button class="btn" data-id="play">▶  Play</button>
+  <button
+    class="btn secondary"
+    data-id="locate"
+    title="Pick the program Play starts, like the game's launcher. The app won't change it."
+  >
+    Locate…
+  </button>
+  <button
+    class="btn secondary"
+    data-id="shortcut"
+    title="Starts the game with the options above (Locale Emulator, Steam…) and Shiori RPC"
+  >
+    Desktop shortcut
+  </button>
+  <button class="btn danger" data-id="remove"></button>
+</div>

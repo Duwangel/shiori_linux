@@ -1,4 +1,4 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { invoke } from "../tauri.js";
 import { register, show } from "../router.js";
 import { store } from "../store.js";
@@ -8,32 +8,7 @@ import { RELEASES_PAGE, bugReportUrl, suggestionUrl } from "../links.js";
 import { discordButton } from "../components/discord-button.js";
 import { t } from "../i18n.js";
 
-const TEMPLATE = `
-  <div class="page-head">
-    <h2>What's new</h2>
-    <div class="row">
-      <button class="link" data-id="github">All releases on GitHub</button>
-      <button class="btn" data-id="done">Got it</button>
-    </div>
-  </div>
-  <div class="muted" data-id="sub"></div>
-
-  <div class="card community">
-    <div>
-      <b>Found a bug, or have an idea?</b>
-      <div class="muted small-text">
-        Tell me on GitHub (your version is filled in for you), or come say hi on Discord.
-      </div>
-    </div>
-    <div class="row">
-      <button class="btn secondary" data-id="bug">Report a bug</button>
-      <button class="btn secondary" data-id="idea">Suggest something</button>
-      <span data-id="discord-slot"></span>
-    </div>
-  </div>
-
-  <div class="card notes" data-id="notes"></div>
-`;
+const TEMPLATE = await template("whatsnew");
 
 let root;
 let loading = 0;

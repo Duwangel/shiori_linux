@@ -1,4 +1,4 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { formatPlaytime, lengthText, readingProgress } from "../format.js";
 import { fileUrl } from "../tauri.js";
 import { register, show } from "../router.js";
@@ -6,85 +6,7 @@ import { store, subscribe } from "../store.js";
 import { call, confirmButton, openDialog, segmented, setCover, toast, toggle } from "../ui.js";
 import { t } from "../i18n.js";
 
-const TEMPLATE = `
-  <div class="banner warn" data-id="no-discord" hidden>
-    <i></i>Discord isn't found. Open the Discord app (not the website): it connects by itself.
-  </div>
-  <div class="banner warn" data-id="paused" hidden>
-    <i></i>Presence paused — nothing is being shared on Discord.
-  </div>
-  <div class="banner info" data-id="idle" hidden>
-    <i></i>The VN is in the background: Discord is cleared and the timers are stopped.
-  </div>
-
-  <div class="card now" data-id="card">
-    <div class="backdrop" data-id="backdrop"></div>
-
-    <div class="now-main">
-      <div class="cover big" data-id="cover"></div>
-      <button class="btn secondary help" data-id="wrong-vn" title="Wrong VN or cover?">?</button>
-
-      <div class="now-info">
-        <div class="eyebrow">Now reading</div>
-        <h1 data-id="title"></h1>
-        <div class="muted" data-id="sub"></div>
-        <div class="hint-text" data-id="emu-hint" hidden></div>
-
-        <div class="chips">
-          <span class="chip accent" data-id="section" hidden></span>
-          <button class="chip quiet" data-id="set-section" hidden>+ Route / chapter</button>
-          <span class="chip" data-id="time"></span>
-        </div>
-
-        <div class="row">
-          <button class="btn secondary" data-id="change-cover">Change VN / cover…</button>
-          <button class="btn secondary" data-id="vndb" hidden>VNDB page</button>
-          <button class="btn secondary" data-id="open-game">Library page</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="discord">
-      <div class="discord-head">
-        <span class="label">Discord preview</span>
-        <span class="subtle">what your friends see</span>
-      </div>
-      <div data-id="activity"></div>
-    </div>
-  </div>
-
-  <div class="card empty" data-id="empty">
-    <img src="assets/mascot.png" alt="" class="mascot" />
-    <div>
-      <div class="eyebrow">Waiting for a visual novel</div>
-      <h1>Start a VN and it shows up here</h1>
-      <p class="muted">
-        Most engines (Ren'Py, KiriKiri, SiglusEngine, Unity…) are found by themselves.
-        If yours isn't, switch Detection to Manual and pick its window.
-      </p>
-    </div>
-  </div>
-
-  <div class="card detection">
-    <b>Detection</b>
-    <div class="seg" data-id="mode">
-      <button data-v="auto">Auto</button>
-      <button data-v="manual">Manual</button>
-    </div>
-    <span class="muted" data-id="mode-hint"></span>
-    <select data-id="window" hidden></select>
-    <button class="btn secondary small" data-id="refresh" hidden>Refresh</button>
-    <span data-id="split" hidden></span>
-
-    <div class="detected-process" data-id="process" hidden>
-      <span class="muted small-text">Detected</span>
-      <span class="process-name" data-id="process-name"></span>
-      <button class="btn danger small" data-id="not-vn">Not a VN</button>
-    </div>
-  </div>
-
-  <div class="status-line" data-id="status"></div>
-`;
+const TEMPLATE = await template("home");
 
 let root;
 const part = (id) => $(`[data-id="${id}"]`, root);

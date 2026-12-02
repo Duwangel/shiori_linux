@@ -1,0 +1,81 @@
+<div class="pb-head">
+  <span data-id="enabled"></span>
+</div>
+<p class="muted">Write each line yourself. Click a variable to insert it where your cursor is. A part between separators (· | ・ -) disappears when its variables are empty.</p>
+
+<div class="pb-layout">
+  <div class="pb-form">
+    <div class="card pb-card">
+      <div class="pb-presets">
+        <span class="muted small-text">Start from</span>
+        <button class="btn secondary small" data-preset="default">Default</button>
+        <button class="btn secondary small" data-preset="compact">Compact</button>
+        <button class="btn secondary small" data-preset="stats">Stats</button>
+        <button class="btn secondary small" data-preset="original">Original title</button>
+      </div>
+
+      <label class="pb-field"><span>Top line (in bold)</span><input type="text" data-key="name" spellcheck="false" /></label>
+      <label class="pb-field"><span>Second line</span><input type="text" data-key="details" spellcheck="false" /></label>
+      <label class="pb-field"><span>Third line</span><input type="text" data-key="state" spellcheck="false" /></label>
+      <label class="pb-field"><span>Text on the cover (when hovered)</span><input type="text" data-key="large_text" spellcheck="false" /></label>
+
+      <div class="pb-field">
+        <span>Small icon on the cover</span>
+        <div class="pb-row">
+          <select data-id="icon">
+            <option value="">Default</option>
+            <option value="app">App logo</option>
+            <option value="url">Image link…</option>
+          </select>
+          <input type="text" data-id="icon-url" placeholder="https://…" spellcheck="false" hidden />
+        </div>
+      </div>
+      <label class="pb-field" data-id="small-text-field"><span>Text on the small icon (when hovered)</span><input type="text" data-key="small_text" spellcheck="false" /></label>
+
+      <div class="pb-field">
+        <span>Timer</span>
+        <div class="seg" data-id="timer">
+          <button data-v="session">Since you started</button>
+          <button data-v="total">Total time read</button>
+          <button data-v="off">Off</button>
+        </div>
+      </div>
+
+      <div class="pb-field">
+        <span>Buttons (up to 2)</span>
+        <div class="pb-row"><input type="text" data-button="0" data-part="label" placeholder="Label" /><input type="text" data-button="0" data-part="url" placeholder="https://… / {vndb}" spellcheck="false" /></div>
+        <div class="pb-row"><input type="text" data-button="1" data-part="label" placeholder="Label" /><input type="text" data-button="1" data-part="url" placeholder="https://…" spellcheck="false" /></div>
+        <span class="subtle small-text">Discord doesn't show buttons on your own profile, only to others.</span>
+      </div>
+    </div>
+
+    <div class="card pb-card">
+      <b>Variables</b>
+      <div class="pb-vars" data-id="vars"></div>
+    </div>
+  </div>
+
+  <div class="pb-side">
+    <div class="pb-preview">
+      <div class="pb-preview-head">
+        <span>Playing</span>
+        <span class="subtle small-text" data-id="source"></span>
+      </div>
+      <div class="pb-activity">
+        <div class="pb-art">
+          <div class="cover" data-id="cover"></div>
+          <img class="pb-small" data-id="small" alt="" hidden />
+          <span class="pb-tip" data-id="large-tip"></span>
+        </div>
+        <div class="pb-lines">
+          <b data-id="p-name"></b>
+          <span data-id="p-details"></span>
+          <span data-id="p-state"></span>
+          <span class="pb-timer" data-id="p-timer"></span>
+        </div>
+      </div>
+      <div class="pb-buttons" data-id="p-buttons"></div>
+    </div>
+    <p class="subtle small-text" data-id="partial-hint">VNs set to “Partial” or “Private” privacy still show less, as before.</p>
+  </div>
+</div>

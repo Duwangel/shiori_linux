@@ -1,4 +1,4 @@
-import { $, html, svg } from "../dom.js";
+import { $, html, svg, template } from "../dom.js";
 import { isoDay } from "../format.js";
 import { invoke, pickSaveFile } from "../tauri.js";
 import { register } from "../router.js";
@@ -9,29 +9,7 @@ import { collect, render, MAX_COVERS, PERIODS } from "../components/share-card.j
 import { openRecap, recapYear } from "../components/recap.js";
 import { t } from "../i18n.js";
 
-const TEMPLATE = `
-  <div class="page-head">
-    <h2>Share your reading</h2>
-    <div class="seg" data-id="period">
-      <button data-v="this_week">This week</button>
-      <button data-v="last_week">Last week</button>
-      <button data-v="this_month">This month</button>
-      <button data-v="last_month">Last month</button>
-    </div>
-  </div>
-
-  <div class="share-preview"><canvas class="loading" data-id="canvas" width="1280" height="720"></canvas></div>
-
-  <div class="row">
-    <button class="btn" data-id="copy">Copy image</button>
-    <button class="btn secondary" data-id="save">Save…</button>
-    <span class="muted">Then paste it in a Discord message with Ctrl+V.</span>
-  </div>
-
-  <div class="row">
-    <button class="btn secondary btn-ext" data-id="recap"></button>
-  </div>
-`;
+const TEMPLATE = await template("share");
 
 let root;
 let periodKind = "this_week";

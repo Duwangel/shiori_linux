@@ -1,4 +1,4 @@
-import { $, el, html, svg } from "../dom.js";
+import { $, el, html, svg, template } from "../dom.js";
 import { fileUrl, pickFile, pickSaveFile } from "../tauri.js";
 import { register } from "../router.js";
 import { store, subscribe } from "../store.js";
@@ -14,37 +14,7 @@ import {
   playBalloon,
 } from "../balloon-style.js";
 
-const TEMPLATE = `
-  <div class="page-head">
-    <h2>Mascots</h2>
-    <div class="row">
-      <span data-id="enabled"></span>
-      <button class="btn" data-id="add">Add a mascot…</button>
-    </div>
-  </div>
-  <p class="muted">
-    Click a mascot to put it on your desktop, click it again to take it off. Pick several to have
-    them all at once. On the desktop, drag them anywhere, click to chat, double-click to open the
-    app, right-click for more. A PNG with a transparent background looks best.
-  </p>
-  <div class="mascot-grid" data-id="grid"></div>
-
-  <div class="card community mascot-community">
-    <div>
-      <b>Share your mascots</b>
-      <div class="muted small-text">
-        Press “Share…” on a mascot to save it as a file, then post it on the Discord. You'll find
-        other people's mascots there too.
-      </div>
-    </div>
-    <span data-id="discord-slot"></span>
-  </div>
-
-  <div class="card mascot-options">
-    <div class="card-title"><b>Options</b></div>
-    <div data-id="options"></div>
-  </div>
-`;
+const TEMPLATE = await template("mascots");
 
 const CUSTOM = "custom";
 

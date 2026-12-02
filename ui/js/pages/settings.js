@@ -1,4 +1,4 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { invoke, listen as onEvent, pickFile, pickFolder, pickSaveFile } from "../tauri.js";
 import { register, show } from "../router.js";
 import { store, subscribe, update } from "../store.js";
@@ -15,37 +15,7 @@ import { defaultReleaseMedium } from "../release-filters.js";
 import { pullFromVndb } from "../components/vndb-pull.js";
 import { previewCloud } from "../components/cloud-preview.js";
 
-const TEMPLATE = `
-  <div class="page-head">
-    <h2>Settings</h2>
-  </div>
-
-  <div class="settings-layout">
-    <nav class="settings-nav">
-      <input class="settings-search" data-id="search" type="search" placeholder="Search settings…" />
-      <div class="settings-tabs" data-id="tabs">
-        <button data-tab="general">General</button>
-        <button data-tab="library">Library</button>
-        <button data-tab="presence">Presence</button>
-        <button data-tab="screenshots">Screenshots</button>
-        <button data-tab="profile">Profile & backup</button>
-        <button data-tab="community">Community</button>
-        <button data-tab="theme">Theme</button>
-        <button data-tab="detection">Detection</button>
-        <button data-tab="advanced">Advanced</button>
-      </div>
-    </nav>
-    <div class="card settings-body" data-id="body"></div>
-  </div>
-
-  <div class="settings-footer">
-    <span class="muted" data-id="version"></span>
-    <div class="row" data-id="footer-actions">
-      <button class="btn secondary small" data-id="whats-new">What's new</button>
-      <button class="btn secondary small" data-id="check-update">Check for updates</button>
-    </div>
-  </div>
-`;
+const TEMPLATE = await template("settings");
 
 let root;
 let tab = "general";

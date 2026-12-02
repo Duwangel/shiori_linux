@@ -1,4 +1,4 @@
-import { $, el, html, svg } from "../dom.js";
+import { $, el, html, svg, template } from "../dom.js";
 import { lengthText } from "../format.js";
 import { invoke, listen } from "../tauri.js";
 import { register } from "../router.js";
@@ -6,6 +6,8 @@ import { store } from "../store.js";
 import { call, segmented, setCover } from "../ui.js";
 import { language as uiLanguage, t } from "../i18n.js";
 import { vndbText } from "../labs/util.js";
+
+const TEMPLATE = await template("foryou");
 
 const PAGE_SIZE = 24;
 const GHOSTS = { details: 8, list: 10, covers: 18, cards: 12 };
@@ -64,68 +66,6 @@ const SORTS = [
   ["shortest", "Shortest", (a, b) => UNKNOWN_LAST(a.minutes) - UNKNOWN_LAST(b.minutes)],
   ["longest", "Longest", (a, b) => b.minutes - a.minutes],
 ];
-
-const viewIcon = (path) =>
-  `<svg class="reco-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
-
-const TEMPLATE = `
-  <div class="page-head">
-    <div>
-      <h2>For you</h2>
-      <div class="muted" data-id="based"></div>
-      <div class="muted small-text" data-id="partial" hidden>
-        VNDB limited the number of requests, so this list may be incomplete. Try Refresh in a few minutes.
-      </div>
-    </div>
-    <button class="btn secondary" data-id="refresh">Refresh</button>
-  </div>
-
-  <div class="reco-taste" data-id="taste-row" hidden>
-    <b>Your taste</b>
-    <div class="chips" data-id="taste"></div>
-  </div>
-
-  <div class="reco-filters" data-id="filters" hidden>
-    <label class="reco-filter"><span>Length</span><select data-id="length"></select></label>
-    <label class="reco-filter"><span>Rating</span><select data-id="rating"></select></label>
-    <label class="reco-filter"><span>Released</span><select data-id="released"></select></label>
-    <label class="reco-filter"><span>Language</span><select data-id="language"></select></label>
-    <label class="reco-filter"><span>Developer</span><select data-id="developer"></select></label>
-    <label class="reco-filter"><span>Popularity</span><select data-id="popularity"></select></label>
-    <label class="reco-filter"><span>Sort by</span><select data-id="sort"></select></label>
-    <button class="btn secondary small" data-id="reset" hidden>Reset filters</button>
-  </div>
-
-  <div class="reco-bar" data-id="bar" hidden>
-    <div class="seg" data-id="signal">
-      <button data-v="all">Combined</button>
-      <button data-v="tags">Tags</button>
-      <button data-v="studios">Studios</button>
-      <button data-v="staff">Staff</button>
-      <button data-v="voices">Voices</button>
-    </div>
-    <div class="seg reco-views" data-id="view">
-      <button data-v="details" title="Detailed" aria-label="Detailed">${viewIcon("M4 5h6v6H4zM14 6h6M14 10h6M4 15h6v4H4zM14 15h6M14 19h6")}</button>
-      <button data-v="list" title="List" aria-label="List">${viewIcon("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01")}</button>
-      <button data-v="covers" title="Covers" aria-label="Covers">${viewIcon("M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z")}</button>
-      <button data-v="cards" title="Large covers" aria-label="Large covers">${viewIcon("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")}</button>
-    </div>
-  </div>
-
-  <div class="row reco-count" data-id="count-row" hidden>
-    <span class="muted" data-id="count"></span>
-    <button class="btn secondary small" data-id="restore" hidden></button>
-  </div>
-
-  <div class="card reco-loading" data-id="loading" role="status" hidden>
-    <b data-id="stage"></b>
-    <div class="bar"><i data-id="loading-bar"></i></div>
-    <span class="muted small-text" data-id="elapsed"></span>
-  </div>
-  <div class="reco-grid" data-id="grid"></div>
-  <div class="card reco-message muted" data-id="message" hidden></div>
-  <button class="btn secondary reco-more" data-id="more" hidden>Show more</button>
-`;
 
 let root;
 let found = null;

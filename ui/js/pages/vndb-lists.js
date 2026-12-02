@@ -1,4 +1,4 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { lengthText } from "../format.js";
 import { register, show } from "../router.js";
 import { store } from "../store.js";
@@ -6,32 +6,13 @@ import { call, setCover, toggle } from "../ui.js";
 import { t } from "../i18n.js";
 import { invoke } from "../tauri.js";
 
+const TEMPLATE = await template("vndb-lists");
+
 const problem = (error) => t(typeof error === "string" ? error : error?.detail || String(error));
 
 const STALE_AFTER_MS = 10 * 60 * 1000;
 const WISHLIST = 5;
 const HIDDEN_LABELS = [6];
-
-const TEMPLATE = `
-  <button class="back" data-id="back">← Library</button>
-  <div class="page-head">
-    <h2>My VNDB lists</h2>
-    <div class="row">
-      <input type="search" data-id="filter" placeholder="Filter…" />
-      <select data-id="sort">
-        <option value="az">A–Z</option>
-        <option value="rating">Rating</option>
-        <option value="year">Release date</option>
-        <option value="length">Length</option>
-      </select>
-      <button class="btn" data-id="random">Random pick</button>
-    </div>
-  </div>
-  <div class="vndb-labels" data-id="labels"></div>
-  <div class="row vndb-tools" data-id="tools"></div>
-  <div class="subtle small-text" data-id="status"></div>
-  <div class="lib-list view-grid" data-id="grid"></div>
-`;
 
 let root;
 let labels = [];

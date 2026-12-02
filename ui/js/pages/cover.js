@@ -1,9 +1,11 @@
-import { $, el, html } from "../dom.js";
+import { $, el, html, template } from "../dom.js";
 import { currentPage, register, show } from "../router.js";
 import { store } from "../store.js";
 import { ask, call, openDialog, setCover, toast, toggle } from "../ui.js";
 import { language as uiLanguage, plural, t } from "../i18n.js";
 import { defaultReleaseMedium, matchesRelease } from "../release-filters.js";
+
+const TEMPLATE = await template("cover");
 
 const RELEASE_TYPES = {
   pkgfront: "Front",
@@ -32,42 +34,6 @@ const PLATFORM_NAMES = {
 };
 
 const platformName = (code) => PLATFORM_NAMES[code] || code.toUpperCase();
-
-const TEMPLATE = `
-  <button class="back" data-id="back">← Back</button>
-  <h2 data-id="title"></h2>
-
-  <div class="card">
-    <div class="tabs" data-id="tabs">
-      <button data-tab="vndb">Search VNDB</button>
-      <button data-tab="url">Image link</button>
-    </div>
-
-    <div data-tab-body="vndb">
-      <form class="row" data-id="search-form" style="margin: 14px 0 6px">
-        <input type="search" class="wide" data-id="query" placeholder="Visual novel title…" />
-        <button class="btn" type="submit">Search</button>
-      </form>
-      <div class="hint-text" data-id="search-status"></div>
-      <div class="vn-results" data-id="results"></div>
-    </div>
-
-    <div data-tab-body="url" hidden>
-      <p class="muted small-text" style="margin-top: 14px">
-        A direct link to a public image (jpg / png / webp). This link is what Discord will display.
-      </p>
-      <input type="text" class="wide" data-id="url" placeholder="https://…" style="width: 100%" />
-      <div class="preview-area">
-        <div class="cover preview" data-id="url-preview"></div>
-        <div class="row">
-          <button class="btn secondary" data-id="url-show">Preview</button>
-          <button class="btn" data-id="url-use">Use this image</button>
-        </div>
-        <div class="hint-text" data-id="url-status"></div>
-      </div>
-    </div>
-  </div>
-`;
 
 let root;
 let key = "";
