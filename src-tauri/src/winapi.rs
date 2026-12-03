@@ -43,6 +43,10 @@ fn hwnd(h: isize) -> HWND {
     HWND(h as *mut c_void)
 }
 
+pub fn handle_of<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> Option<isize> {
+    window.hwnd().ok().map(|h| h.0 as isize)
+}
+
 pub fn window_title(h: isize) -> String {
     unsafe {
         let len = GetWindowTextLengthW(hwnd(h));

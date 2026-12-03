@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+#[cfg(windows)]
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
+#[cfg(windows)]
 use winreg::RegKey;
 
 struct SteamApp {
@@ -10,6 +12,7 @@ struct SteamApp {
     install_dir: PathBuf,
 }
 
+#[cfg(windows)]
 fn steam_path() -> Option<PathBuf> {
     [
         (HKEY_CURRENT_USER, r"Software\Valve\Steam"),
@@ -26,6 +29,19 @@ fn steam_path() -> Option<PathBuf> {
         let path = PathBuf::from(value);
         path.is_dir().then_some(path)
     })
+}
+
+#[cfg(not(windows))]
+fn steam_path() -> Option<PathBuf> {
+    let home = PathBuf::from(std::env::var("HOME").ok()?);
+    [
+        home.join(".local/share/Steam"),
+        home.join(".steam/steam"),
+        home.join(".steam/root"),
+        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"), // flatpak
+    ]
+    .into_iter()
+    .find(|p| p.join("steamapps").is_dir())
 }
 
 fn vdf_values<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
@@ -87,6 +103,11 @@ fn installed_apps() -> &'static Vec<SteamApp> {
     })
 }
 
+#[cfg(windows)]
+const SEP: char = '\\';
+#[cfg(not(windows))]
+const SEP: char = '/';
+
 fn app_for_exe(exe_path: &str) -> Option<&'static SteamApp> {
     if exe_path.is_empty() {
         return None;
@@ -94,7 +115,7 @@ fn app_for_exe(exe_path: &str) -> Option<&'static SteamApp> {
     let exe = Path::new(exe_path).to_string_lossy().to_lowercase();
     installed_apps().iter().find(|app| {
         let dir = app.install_dir.to_string_lossy().to_lowercase();
-        exe.starts_with(&format!("{}\\", dir.trim_end_matches('\\')))
+        exe.starts_with(&format!("{}{}", dir.trim_end_matches(SEP), SEP))
     })
 }
 

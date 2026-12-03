@@ -1,8 +1,10 @@
-use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
+#[cfg(windows)]
+use std::fs::{File, OpenOptions};
+#[cfg(unix)]
+use std::os::unix::net::UnixStream;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
-
 use serde_json::{json, Value};
 
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
@@ -74,15 +76,46 @@ pub enum Msg {
 
 pub type StatusFn = Box<dyn Fn(bool, String) + Send>;
 
-struct Pipe(File);
+#[cfg(windows)]
+type Stream = File;
+#[cfg(unix)]
+type Stream = UnixStream;
+
+#[cfg(windows)]
+fn open_stream(name: &str, i: u32) -> std::io::Result<Stream> {
+    let path = format!(r"\\?\pipe\{name}-{i}");
+    OpenOptions::new().read(true).write(true).open(path)
+}
+
+#[cfg(unix)]
+fn open_stream(name: &str, i: u32) -> std::io::Result<Stream> {
+    use std::path::PathBuf;
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Ok(run) = std::env::var("XDG_RUNTIME_DIR") {
+        let run = PathBuf::from(run);
+        dirs.push(run.clone());
+        dirs.push(run.join("app/com.discordapp.Discord")); // flatpak
+        dirs.push(run.join("snap.discord")); // snap
+    }
+    dirs.push(PathBuf::from("/tmp"));
+    let mut last = std::io::Error::new(std::io::ErrorKind::NotFound, "no Discord socket found");
+    for dir in dirs {
+        match UnixStream::connect(dir.join(format!("{name}-{i}"))) {
+            Ok(s) => return Ok(s),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
+struct Pipe(Stream);
 
 impl Pipe {
     fn connect(client_id: &str) -> Result<Pipe, String> {
         let mut last_err = String::from("Discord isn't running");
         let name = std::env::var("VNRPC_DISCORD_PIPE").unwrap_or_else(|_| "discord-ipc".into());
         for i in 0..10 {
-            let path = format!(r"\\?\pipe\{name}-{i}");
-            match OpenOptions::new().read(true).write(true).open(&path) {
+            match open_stream(&name, i) {
                 Ok(f) => {
                     let mut pipe = Pipe(f);
                     pipe.send(0, &json!({"v": 1, "client_id": client_id}))?;

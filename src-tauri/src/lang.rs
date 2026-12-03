@@ -2,6 +2,7 @@ use std::sync::LazyLock;
 
 use serde::Serialize;
 use serde_json::Value;
+#[cfg(windows)]
 use windows::Win32::Globalization::GetUserDefaultLocaleName;
 
 const FILES: [(&str, &str); 10] = [
@@ -32,10 +33,29 @@ pub fn data(code: &str) -> &'static Value {
         .map_or(&languages[0].1, |(_, value)| value)
 }
 
-fn system_language() -> &'static str {
+#[cfg(windows)]
+fn system_locale() -> String {
     let mut buffer = [0u16; 85];
     let len = unsafe { GetUserDefaultLocaleName(&mut buffer) };
-    let locale = String::from_utf16_lossy(&buffer[..len.max(1) as usize - 1]).to_lowercase();
+    String::from_utf16_lossy(&buffer[..len.max(1) as usize - 1]).to_lowercase()
+}
+
+#[cfg(not(windows))]
+fn system_locale() -> String {
+    // "ja_JP.UTF-8" to "ja-jp"
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|key| std::env::var(key).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default()
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .replace('_', "-")
+        .to_lowercase()
+}
+
+fn system_language() -> &'static str {
+    let locale = system_locale();
     FILES
         .iter()
         .map(|(code, _)| *code)

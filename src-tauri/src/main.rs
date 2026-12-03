@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![recursion_limit = "512"]
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![recursion_limit = "512"]
+
 mod config;
 mod discord;
 mod engine;
@@ -13,13 +16,20 @@ mod title_parser;
 mod vndb;
 mod vndb_list;
 
+#[cfg_attr(not(windows), path = "linux/capture.rs")]
 mod capture;
+#[cfg_attr(not(windows), path = "linux/clip.rs")]
 mod clip;
 mod clip_edit;
+#[cfg_attr(not(windows), path = "linux/clipboard.rs")]
 mod clipboard;
+#[cfg_attr(not(windows), path = "linux/hotkey.rs")]
 mod hotkey;
+#[cfg_attr(not(windows), path = "linux/shell.rs")]
 mod shell;
+#[cfg_attr(not(windows), path = "linux/sound.rs")]
 mod sound;
+#[cfg_attr(not(windows), path = "linux/winapi.rs")]
 mod winapi;
 
 mod autostart;
@@ -27,6 +37,7 @@ mod backup;
 mod cloud;
 mod images;
 mod launcher;
+#[cfg_attr(not(windows), path = "linux/crash.rs")]
 mod crash;
 mod cutout;
 mod download;
@@ -35,6 +46,7 @@ mod mascot;
 mod mascot_pack;
 mod personalities;
 mod reco;
+#[cfg_attr(not(windows), path = "linux/recorder.rs")]
 mod recorder;
 mod screenshots;
 mod updater;

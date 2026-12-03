@@ -1061,8 +1061,7 @@ fn build_window(
 ) {
     crate::crash::event(format!("create {label}"));
     alive(label);
-    let built = WebviewWindowBuilder::new(app, label, WebviewUrl::App("mascot.html".into()))
-        .additional_browser_args(ui_windows::BROWSER_ARGS)
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App("mascot.html".into()))
         .title("Shiori RPC mascot")
         .decorations(false)
         .transparent(true)
@@ -1071,8 +1070,10 @@ fn build_window(
         .skip_taskbar(true)
         .always_on_top(topmost)
         .focused(false)
-        .visible(false)
-        .build();
+        .visible(false);
+    #[cfg(windows)]
+    let builder = builder.additional_browser_args(ui_windows::BROWSER_ARGS);
+    let built = builder.build();
     let window = match built {
         Ok(window) => window,
         Err(error) => {
@@ -1082,9 +1083,10 @@ fn build_window(
         }
     };
 
-    if let Ok(hwnd) = window.hwnd() {
-        winapi::hide_from_taskbar(hwnd.0 as isize);
+    if let Some(hwnd) = winapi::handle_of(&window) {
+        winapi::hide_from_taskbar(hwnd);
     }
+       
     watch_webview(app, &window, label);
     let _ = window.set_size(PhysicalSize::new(width, height));
     let _ = window.set_position(PhysicalPosition::new(x, y));
@@ -1098,6 +1100,7 @@ fn build_window(
     std::thread::spawn(move || click_through_loop(&app, &label, token));
 }
 
+#[cfg(windows)]
 fn watch_webview(app: &AppHandle, window: &tauri::WebviewWindow, label: &str) {
     use webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_PROCESS_FAILED_KIND;
     use webview2_com::ProcessFailedEventHandler;
@@ -1127,6 +1130,9 @@ fn watch_webview(app: &AppHandle, window: &tauri::WebviewWindow, label: &str) {
         let _ = core.add_ProcessFailed(&handler, &mut token);
     });
 }
+
+#[cfg(not(windows))]
+fn watch_webview(_app: &AppHandle, _window: &tauri::WebviewWindow, _label: &str) {}
 
 fn click_through_loop(app: &AppHandle, label: &str, token: u64) {
     let mut ignoring: Option<bool> = None;
@@ -1172,8 +1178,8 @@ fn keep_on_top(app: &AppHandle, window: &tauri::WebviewWindow) {
     if !shared(app).config.lock().unwrap().bool("mascot_topmost") {
         return;
     }
-    if let Ok(hwnd) = window.hwnd() {
-        if winapi::ensure_topmost(hwnd.0 as isize) {
+    if let Some(hwnd) = winapi::handle_of(window) {
+        if winapi::ensure_topmost(hwnd) {
             crate::crash::note(format!("{} lost always-on-top", window.label()));
             ui_windows::keep_balloon_above(app, window);
         }
@@ -1588,7 +1594,7 @@ fn bring_on_screen(window: &tauri::WebviewWindow) {
 }
 
 fn buried(window: &tauri::WebviewWindow) -> bool {
-    window.hwnd().is_ok_and(|hwnd| winapi::under_desktop(hwnd.0 as isize))
+    winapi::handle_of(window).is_some_and(|h| winapi::under_desktop(h))
 }
 
 fn sample_points(alpha: &RgbaImage) -> Vec<(u32, u32, [u8; 3])> {

@@ -164,6 +164,7 @@ fn is_leftover(name: &str, base: &str) -> bool {
     marks.split('.').all(|mark| mark == "new" || mark == "old")
 }
 
+#[cfg(windows)]
 pub fn clean_leftovers() {
     let Ok(exe) = std::env::current_exe() else {
         return;
@@ -188,8 +189,12 @@ pub fn clean_leftovers() {
     });
 }
 
+#[cfg(not(windows))]
+pub fn clean_leftovers() {}
+
 const AFTER_UPDATE: &str = "--after-update";
 
+#[cfg(windows)]
 pub fn wait_for_previous() {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{
@@ -213,6 +218,10 @@ pub fn wait_for_previous() {
     }
 }
 
+#[cfg(not(windows))]
+pub fn wait_for_previous() {}
+
+#[cfg(windows)]
 pub fn heal_name() -> bool {
     let Ok(exe) = std::env::current_exe() else {
         return false;
@@ -233,7 +242,12 @@ pub fn heal_name() -> bool {
         .is_ok()
 }
 
+#[cfg(not(windows))]
+pub fn heal_name() -> bool { false }
+
+#[cfg(windows)]
 pub fn sync_installed_version() {
+    #[cfg(windows)]
     use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE};
 
     let Ok(key) = winreg::RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(
@@ -249,6 +263,9 @@ pub fn sync_installed_version() {
         let _ = key.set_value("DisplayVersion", &CURRENT);
     }
 }
+
+#[cfg(not(windows))]
+pub fn sync_installed_version() {}
 
 pub fn download(release: &Release, dest: &Path) -> Result<PathBuf, String> {
     let bytes = reqwest::blocking::Client::builder()
@@ -280,6 +297,7 @@ pub fn download(release: &Release, dest: &Path) -> Result<PathBuf, String> {
     Ok(dest.to_path_buf())
 }
 
+#[cfg(windows)]
 pub fn install(new_exe: &Path) -> Result<(), String> {
     let target = std::env::current_exe().map_err(|e| e.to_string())?;
     swap_in(new_exe, &target)?;
@@ -294,6 +312,11 @@ pub fn install(new_exe: &Path) -> Result<(), String> {
         return Err(e.to_string());
     }
     Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn install(_new_exe: &Path) -> Result<(), String> {
+    Err("automatic updates are not supported on Linux".into())
 }
 
 #[derive(Debug, Serialize)]

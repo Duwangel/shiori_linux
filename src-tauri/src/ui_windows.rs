@@ -85,8 +85,7 @@ fn popup(
     }
     crate::crash::note(format!("create {label}"));
 
-    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
-        .additional_browser_args(BROWSER_ARGS)
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
         .title("Shiori RPC")
         .inner_size(width, height)
         .decorations(false)
@@ -97,12 +96,13 @@ fn popup(
         .always_on_top(true)
         .focused(false)
         .focusable(false)
-        .visible(false)
-        .build()
-        .ok()?;
+        .visible(false);
+    #[cfg(windows)]
+    let builder = builder.additional_browser_args(BROWSER_ARGS);
+    let window = builder.build().ok()?;
 
-    if let Ok(hwnd) = window.hwnd() {
-        winapi::make_no_activate(hwnd.0 as isize);
+    if let Some(hwnd) = winapi::handle_of(&window) {
+        winapi::make_no_activate(hwnd);
     }
     Some(window)
 }
@@ -340,8 +340,8 @@ pub fn keep_balloon_above(app: &AppHandle, mascot: &WebviewWindow) {
 }
 
 fn raise(window: &WebviewWindow, mascot: &WebviewWindow) {
-    if let (Ok(hwnd), Ok(under)) = (window.hwnd(), mascot.hwnd()) {
-        winapi::stack_above(hwnd.0 as isize, under.0 as isize);
+    if let (Some(hwnd), Some(under)) = (winapi::handle_of(window), winapi::handle_of(mascot)) {
+        winapi::stack_above(hwnd, under);
     }
 }
 

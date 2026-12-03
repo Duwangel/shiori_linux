@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader};
+#[cfg(windows)]
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -499,12 +500,15 @@ struct Job<'a> {
 }
 
 fn run(shared: &Arc<Shared>, exe: &Path, input: &Path, output: &Path, job: &Job) -> Result<(), String> {
-    let mut child = Command::new(exe)
-        .args(arguments(input, output, job.edit, job.format, job.plan, job.caption))
+    let mut cmd = Command::new(exe);
+    cmd.args(arguments(input, output, job.edit, job.format, job.plan, job.caption))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .creation_flags(NO_WINDOW)
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    cmd.creation_flags(NO_WINDOW);
+        
+    let mut child = cmd
         .spawn()
         .map_err(|e| format!("couldn't start ffmpeg: {e}"))?;
 
