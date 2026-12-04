@@ -68,6 +68,37 @@
 
 The app updates itself. Full guide: [Install](https://shioridocs.vercel.app/install/) · [Troubleshooting](https://shioridocs.vercel.app/troubleshooting/)
 
+## Linux (experimental)
+
+Package requirements (see for your own distrobution):
+```bash
+sudo apt install libwebkit2gtk-4.1-dev gtk+3-devel libayatana-appindicator-glib xdotool-devel openssl-devel librsvg-devel
+```
+If the window crashes on startup (common on Wayland), try:
+
+```bash
+WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run dev
+# or run through XWayland:
+GDK_BACKEND=x11 WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run dev
+```
+
+App is located at:
+```
+/home/username/.local/share/moe.lenn.shiori/
+```
+
+### What works
+- VN detection for Steam (native and proton/wine)
+- Discord Rich Presence
+- Tray icon, settings and the main UI
+
+### Roadmap
+[ ] - Global Hotkeys
+[ ] - Screenshots, recording, clips
+[ ] - Mascots, overlay popups
+[ ] - Auto updates
+
+
 ## Everything it does
 
 | | |

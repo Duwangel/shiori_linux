@@ -221,6 +221,12 @@ fn import_old_data(data_dir: &std::path::Path) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    {
+        if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+            std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        }
+    }
     updater::wait_for_previous();
     if updater::heal_name() {
         return;
