@@ -93,10 +93,10 @@ App is located at:
 - Tray icon, settings and the main UI
 
 ### Roadmap
-[ ] - Global Hotkeys
-[ ] - Screenshots, recording, clips
-[ ] - Mascots, overlay popups
-[ ] - Auto updates
+- [ ] - Global Hotkeys
+- [ ] - Screenshots, recording, clips
+- [ ] - Mascots, overlay popups
+- [ ] - Auto updates
 
 
 ## Everything it does

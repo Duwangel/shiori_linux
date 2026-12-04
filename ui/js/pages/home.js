@@ -274,7 +274,7 @@ async function fillWindows() {
   const options = [el("option", { value: "" }, "Pick the game window…")];
 
   for (const win of windows) {
-    const exe = win.exe_path.split("\\").pop();
+    const exe = win.exe_path.split(/[\\/]/).pop();
     if (!exe || seen.has(exe.toLowerCase())) {
       continue;
     }
