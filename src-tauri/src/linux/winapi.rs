@@ -28,10 +28,51 @@ fn read_nul_list(path: String) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// "Z:\home\me\.local\share\Steam\steamapps\common\Game\game.exe" -> unix path
-fn normalize(p: &str) -> String {
-    let p = p.replace('\\', "/");
-    p.strip_prefix("Z:").or_else(|| p.strip_prefix("z:")).unwrap_or(&p).to_string()
+/// Value of an environment variable from a /proc/<pid>/environ list.
+fn env_value<'a>(env: &'a [String], key: &str) -> Option<&'a str> {
+    env.iter()
+        .find_map(|entry| entry.strip_prefix(key)?.strip_prefix('='))
+}
+
+/// The process's Wine/Proton prefix (the folder containing `dosdevices`),
+/// e.g. …/SteamLibrary/steamapps/compatdata/<appid>/pfx.
+fn wine_prefix(env: &[String]) -> Option<String> {
+    env_value(env, "WINEPREFIX")
+        .map(str::to_string)
+        .or_else(|| {
+            env_value(env, "STEAM_COMPAT_DATA_PATH")
+                .map(|compat_data| format!("{compat_data}/pfx"))
+        })
+}
+
+/// Wine/Proton path -> unix path. "Z:\home\…\game.exe" -> "/home/…/game.exe".
+/// Other drive letters are resolved through the prefix's dosdevices symlinks.
+fn normalize(wine_path: &str, env: &[String]) -> String {
+    let path = wine_path.replace('\\', "/");
+
+    let drive_letter = match path.as_bytes() {
+        [letter, b':', ..] if letter.is_ascii_alphabetic() => letter.to_ascii_lowercase() as char,
+        _ => return path, // not a drive path, nothing more to convert
+    };
+    // Everything after the drive letter, e.g.
+    //   Z:/home/…/game.exe -> /home/…/game.exe
+    //   S:/steamapps/common/Game/game.exe -> /steamapps/common/Game/game.exe
+    let path_on_drive = &path[2..];
+
+    // Z: always maps to /, so the path after it is already the real Linux path.
+    if drive_letter == 'z' {
+        return path_on_drive.to_string();
+    }
+
+    // Other drives: follow the prefix's dosdevices/<letter>: symlink to the real folder,
+    // e.g. …/compatdata/<appid>/pfx/dosdevices/s: -> /mnt/…/SteamLibrary, giving /mnt/…/SteamLibrary/steamapps/common/Game/game.exe.
+    let Some(prefix) = wine_prefix(env) else {
+        return path;
+    };
+    match fs::canonicalize(format!("{prefix}/dosdevices/{drive_letter}:")) {
+        Ok(drive_root) => format!("{}{}", drive_root.display(), path_on_drive),
+        Err(_) => path, // can't resolve the drive, fallback to path
+    }
 }
 
 fn steam_title(app_id: u32, exe_path: &str) -> Option<String> {
@@ -60,7 +101,7 @@ pub fn steam_games() -> Vec<SteamGame> {
         let Some(app_id) = env.iter().find_map(|v| v.strip_prefix("SteamGameId=")?.parse::<u32>().ok()) else { continue };
         let cmd = read_nul_list(format!("/proc/{pid}/cmdline"));
         let Some(first) = cmd.first() else { continue };
-        let path = normalize(first);
+        let path = normalize(first, &env);
         // only real game executables, not proton/wine helper processes
         if !path.contains("/steamapps/common/")
             || path.contains("/Proton")
