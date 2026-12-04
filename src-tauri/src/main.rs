@@ -75,6 +75,19 @@ fn play_arg(args: impl IntoIterator<Item = String>) -> Option<String> {
     None
 }
 
+fn action_arg(args: &[String]) -> Option<String> {
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        if let Some(value) = arg.strip_prefix("--action=") {
+            return Some(value.to_string());
+        }
+        if arg == "--action" {
+            return it.next().cloned();
+        }
+    }
+    None
+}
+
 fn import_arg(args: impl IntoIterator<Item = String>) -> Option<PathBuf> {
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -238,6 +251,11 @@ fn main() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(path) = import_arg(args.iter().cloned()) {
                 import_mascot(app, path, false);
+                return;
+            }
+            if let Some(name) = action_arg(&args) {
+                #[cfg(not(windows))]
+                hotkey::run_action(app, &name);
                 return;
             }
             match play_arg(args) {

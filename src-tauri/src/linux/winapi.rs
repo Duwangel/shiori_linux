@@ -61,6 +61,10 @@ pub fn steam_games() -> Vec<SteamGame> {
         let cmd = read_nul_list(format!("/proc/{pid}/cmdline"));
         let Some(first) = cmd.first() else { continue };
         let path = normalize(first);
+        let lower = path.to_lowercase();
+        if lower.contains("crashhandler") || lower.contains("crashpad") || lower.contains("unitycrash") {
+            continue;
+        }
         // only real game executables, not proton/wine helper processes
         if !path.contains("/steamapps/common/")
             || path.contains("/Proton")
