@@ -1,5 +1,7 @@
 import { el } from "../dom.js";
 import { t } from "../i18n.js";
+import { call, setCover, toast } from "../ui.js";
+import { listen } from "../tauri.js";
 
 const NAMED = {
   PrintScreen: "PrintScreen",
@@ -115,4 +117,26 @@ export function hotkeyInput(value, onChange) {
 
   showValue();
   return button;
+}
+
+export function platformHotkey(action, value, onChange) {
+  const box = el("div", { class: "hotkey-slot" }, hotkeyInput(value, onChange));
+
+  const refresh = () =>
+    call("portal_triggers")
+      .then((map) => {
+        if (Object.keys(map).length === 0) return; // keep the normal button
+        const button = el("button", { class: "btn secondary" }, map[action] || t("Not set"));
+        button.onclick = () => call("open_shortcut_settings");
+        box.replaceChildren(button);
+      })
+      .catch((e) => console.log("portal_triggers failed", e));
+    
+    refresh();
+
+    listen("shortcuts-changed", () => {
+      if (box.isConnected) refresh();
+    });
+  
+  return box;
 }

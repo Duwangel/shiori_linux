@@ -3,7 +3,7 @@ import { invoke, listen as onEvent, pickFile, pickFolder, pickSaveFile } from ".
 import { register, show } from "../router.js";
 import { store, subscribe, update } from "../store.js";
 import { ask, call, toast, toggle } from "../ui.js";
-import { hotkeyInput } from "../components/hotkey-input.js";
+import { platformHotkey } from "../components/hotkey-input.js";
 import { renderThemeTab } from "../components/theme-tab.js";
 import { offerUpdate } from "../components/update.js";
 import { discordButton, discordLogo } from "../components/discord-button.js";
@@ -447,7 +447,7 @@ function pullSection() {
 }
 
 function screenshotsSection() {
-  const key = hotkeyInput(store.settings.screenshot_hotkey, (value) =>
+  const key = platformHotkey("screenshot", store.settings.screenshot_hotkey, (value) =>
     save({ screenshot_hotkey: value }),
   );
 
@@ -555,7 +555,7 @@ function clipsSection() {
     "clip_key_enabled",
     "Press the key while reading to start filming the game's window, and again to stop.",
     [
-      field("Clip key", hotkeyInput(store.settings.clip_hotkey, (value) => save({ clip_hotkey: value }))),
+      field("Clip key", platformHotkey("clip", store.settings.clip_hotkey, (value) => save({ clip_hotkey: value }))),
       field(
         "Longest clip",
         choice("clip_max_seconds", store.settings.clip_max_seconds ?? 60, [
@@ -579,7 +579,7 @@ function clipsSection() {
       field("How much to keep", choice("clip_replay_seconds", replaySeconds || 60, lengths)),
       field(
         "Save key",
-        hotkeyInput(store.settings.clip_replay_hotkey, (value) => save({ clip_replay_hotkey: value })),
+        platformHotkey("replay", store.settings.clip_replay_hotkey, (value) => save({ clip_replay_hotkey: value })),
       ),
     ],
     replaySeconds ? {} : { clip_replay_seconds: 60 },
@@ -715,7 +715,7 @@ function walkthroughSection() {
       "div",
       { class: "field" },
       el("span", {}, "Walkthrough key"),
-      hotkeyInput(store.settings.walkthrough_hotkey, (value) => save({ walkthrough_hotkey: value })),
+      platformHotkey("walkthrough", store.settings.walkthrough_hotkey, (value) => save({ walkthrough_hotkey: value })),
     ),
     hint("Shows or hides the walkthrough over the game. It only works while the game's window is in front."),
     toggle(

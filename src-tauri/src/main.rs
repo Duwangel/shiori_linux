@@ -283,6 +283,8 @@ fn main() {
             commands::app::set_paused,
             commands::app::set_autostart,
             commands::app::set_background,
+            commands::app::portal_triggers,
+            commands::app::open_shortcut_settings,
             commands::labs::vn_description,
             commands::labs::vn_characters,
             commands::app::not_a_vn,

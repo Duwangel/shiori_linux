@@ -311,3 +311,13 @@ pub async fn preview_presence(shared: SharedState<'_>, custom: Value) -> Result<
     let shared = Arc::clone(&shared);
     blocking(move || Ok(preview(&shared, &custom))).await
 }
+
+#[tauri::command]
+pub fn portal_triggers() -> std::collections::HashMap<String, String> {
+    crate::hotkey::portal_triggers().into_iter().collect()
+}
+
+#[tauri::command]
+pub fn open_shortcut_settings() {
+    crate::hotkey::open_shortcut_settings();
+}

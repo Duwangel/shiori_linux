@@ -4,7 +4,7 @@ import { register } from "../router.js";
 import { store, subscribe } from "../store.js";
 import { call, confirmButton, openDialog, toast, toggle } from "../ui.js";
 import { t } from "../i18n.js";
-import { hotkeyInput } from "../components/hotkey-input.js";
+import { platformHotkey } from "../components/hotkey-input.js";
 import { discordButton } from "../components/discord-button.js";
 import {
   applyBalloon,
@@ -179,7 +179,7 @@ function options() {
   volume.onchange = () => save({ mascot_voice_volume: Number(volume.value) });
   showVolume();
 
-  const clickKey = hotkeyInput(settings.mascot_click_hotkey, (value) =>
+  const clickKey = platformHotkey("mascot", settings.mascot_click_hotkey, (value) => 
     save({ mascot_click_hotkey: value }),
   );
 

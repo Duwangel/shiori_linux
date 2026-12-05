@@ -56,6 +56,10 @@ const NAMED_KEYS: [(&str, u32); 31] = [
     ("Escape", 0x1B),
 ];
 
+// required in linux build (stubs)
+pub fn portal_triggers() -> Vec<(String, String)> { vec![] }
+pub fn open_shortcut_settings() {}
+
 fn vk_for(name: &str) -> Option<u32> {
     let upper = name.to_uppercase();
 
