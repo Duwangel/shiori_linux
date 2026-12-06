@@ -11,7 +11,33 @@ pub struct Shortcut<'a> {
 pub fn set_app_id() {}
 
 pub fn open(target: &str) -> Result<(), String> {
-    Command::new("xdg-open").arg(target).spawn().map(|_| ()).map_err(|e| e.to_string())
+    let mut command = Command::new("xdg-open");
+    command.arg(target);
+    if let Some(appdir) = std::env::var_os("APPDIR") {
+        remove_appdir_from_env(&mut command, Path::new(&appdir));
+    }
+    command.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+fn remove_appdir_from_env(command: &mut Command, appdir: &Path) {
+    let appdir_text = appdir.to_string_lossy();
+    for (name, value) in std::env::vars_os() {
+        if !value.to_string_lossy().contains(appdir_text.as_ref()) {
+            continue;
+        }
+        // Drop the AppImage's folders, and keep only the last copy of any repeated
+        // folder: the AppImage puts an extra /usr/share in front, which changes
+        // which .desktop file xdg-open finds first.
+        let mut kept: Vec<PathBuf> = Vec::new();
+        for path in std::env::split_paths(&value).filter(|path| !path.starts_with(appdir)) {
+            kept.retain(|earlier| *earlier != path);
+            kept.push(path);
+        }
+        match std::env::join_paths(kept) {
+            Ok(joined) if !joined.is_empty() => command.env(&name, joined),
+            _ => command.env_remove(&name),
+        };
+    }
 }
 
 pub fn start_program(program: &Path, params: &str, cwd: &Path) -> Result<(), String> {
